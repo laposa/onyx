@@ -36,17 +36,3 @@ Schema is in ONYX_DIR/docs/database/Onyx.pdf
 
 PhpPgAdmin is installed on:
 https://www.domainname.com/opt/phppgadmin/
-
-To backup the database run: 
-ONYX_DIR/utils/db_backup.create
-
-Add to the cron as the database user:
-5 6 * * * ONYX_PROJECT_DIR/utils/db_backup.create ONYX_PROJECT_DIR/conf/deployment.sh databasename
-
-For restoring from the backup use: utils/db_backup.restore
-
-Usage:
-1.  creating of new database:
-    utils/db_backup.restore ONYX_PROJECT_DIR/conf/deployment.sh database_name backup_file CREATE
-2.  restoring of the database backup to actual database (revert old version):
-    Usage: utils/db_backup.restore ONYX_PROJECT_DIR/conf/deployment.sh database_name backup_file

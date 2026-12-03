@@ -243,9 +243,6 @@ case "$action" in
   create)
     create_new_installation
     ;;
-  backup)
-    die "not implemented"
-    ;;
   '')
     die "Sorry, no action provided"
     ;;

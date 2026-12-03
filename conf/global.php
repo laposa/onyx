@@ -292,12 +292,6 @@ onyxGlobalConfSetValue('ONYX_SUPPORT_NAME', 'Onyx support team');
 
 
 /**
- * allow backup download
- */
-
-onyxGlobalConfSetValue('ONYX_ALLOW_BACKUP_DOWNLOAD', true);
-
-/**
  * forwarding URLs
  */
 

@@ -213,43 +213,134 @@ CREATE TABLE common_image (
         } else {
         
             $image_configuration = common_image::initConfiguration();
-            $jpeg_quality = $image_configuration['jpeg_quality'];
-            
-            $file_rp_escaped = escapeshellarg($file_rp);
+            $jpeg_quality = (int)$image_configuration['jpeg_quality'];
             $width = (int)$width;
             $height = (int)$height;
-            $jpeg_quality = (int)$jpeg_quality;
-            $thumb_file_rp_escaped = escapeshellarg($thumb_file_rp);
-            
-            //usage: resize $filename $width $height $target_filename $quality $other_options
-            ///usr/bin/convert "$1" -colorspace RGB -depth 8 -quality $QUALITY -thumbnail $2x$3^ $6 "$4"
-            
-            $colorspace = self::isOldImageMagickVersion() ? 'RGB' : 'sRGB';
-            $shell_command = "convert {$file_rp_escaped} -auto-orient -colorspace {$colorspace} -depth 8 -quality {$jpeg_quality} -thumbnail {$width}x{$height}{$fill} {$other_im_params} {$thumb_file_rp_escaped}";
-            
-            $result = local_exec($shell_command);
-            
+
+            $background = null;
+            if (is_numeric($required_height)) {
+                $background = common_image::supportsTransparency($file_rp) ? 'none' : 'white';
+            }
+
+            // equivalent of the previous ImageMagick command (now done in-process with the imagick
+            // extension, so no shell is needed):
+            // convert $file -auto-orient -colorspace sRGB -depth 8 -quality $q -thumbnail {$width}x{$height}{$fill}
+            //   [-background $background -alpha background -gravity $gravity -$method {$width}x{$required_height}] $thumb
+            try {
+                self::createThumbnail($file_rp, $thumb_file_rp, $width, $height, $fill === '^', $jpeg_quality,
+                    is_numeric($required_height) ? (int)$required_height : null, $method, $gravity, $background);
+            } catch (\Exception $e) {
+                msg("common_image.resize(): cannot create thumbnail for $file: " . $e->getMessage(), 'error');
+            }
+
             if (is_readable($thumb_file_rp)) return $thumb_file;
             else return false;
         }
             
     }
 
-
     /**
-     * Determines if ImageMagick is of version less than 6.7.5.
+     * Create a thumbnail with the imagick extension (replaces the shell call to ImageMagick convert).
+     *
+     * @param string $source source file (real path)
+     * @param string $target target file (real path, no extension: written in the source format)
+     * @param int $width thumbnail width
+     * @param int $height thumbnail height
+     * @param bool $fill fill the WxH box (ImageMagick "^" geometry flag) instead of fitting into it
+     * @param int $quality JPEG/PNG quality
+     * @param int|null $box_height when set, the result is cropped/extended to $width x $box_height
+     * @param string $method "crop" or "extent"
+     * @param string $gravity ImageMagick gravity name (center, north, southeast, ...)
+     * @param string|null $background background colour used with $box_height ("none" or "white")
      */
-    static protected function isOldImageMagickVersion() {
+    static protected function createThumbnail($source, $target, $width, $height, $fill, $quality,
+        $box_height = null, $method = 'extent', $gravity = 'center', $background = null) {
 
-        $shell_command = "convert -version";
-        $result = local_exec($shell_command);
-        if (preg_match('/Version\:\s+ImageMagick\s+(\d)\.(\d)\.(\d)/', $result, $matches)) {
-            if ($matches[1] < 6) return true;
-            if ($matches[1] == 6 && $matches[2] < 7) return true;
-            if ($matches[1] == 6 && $matches[2] == 7 && $matches[3] < 5) return true;
+        $image = new \Imagick($source);
+        $frames = $image->getNumberImages() > 1 ? $image->coalesceImages() : $image;
+
+        foreach ($frames as $frame) {
+            self::autoOrient($frame);
+            $frame->transformImageColorspace(\Imagick::COLORSPACE_SRGB);
+            $frame->setImageDepth(8);
+            $frame->setImageCompressionQuality($quality);
+
+            // -thumbnail WxH (fit into the box) or WxH^ (fill the box), keeping the aspect ratio
+            $source_width = $frame->getImageWidth();
+            $source_height = $frame->getImageHeight();
+            $scale = $fill
+                ? max($width / $source_width, $height / $source_height)
+                : min($width / $source_width, $height / $source_height);
+            $frame->thumbnailImage(max(1, (int)round($source_width * $scale)), max(1, (int)round($source_height * $scale)));
+
+            if ($box_height !== null) {
+                $frame->setImageBackgroundColor(new \ImagickPixel($background === 'none' ? 'transparent' : $background));
+                if ($frame->getImageAlphaChannel()) {
+                    // -alpha background
+                    $frame->setImageAlphaChannel(\Imagick::ALPHACHANNEL_BACKGROUND);
+                }
+                list($x, $y) = self::gravityOffset($gravity, $frame->getImageWidth(), $frame->getImageHeight(), $width, $box_height);
+                if (strtolower($method) == 'crop') {
+                    $frame->cropImage($width, $box_height, max(0, $x), max(0, $y));
+                } else {
+                    $frame->extentImage($width, $box_height, $x, $y);
+                }
+                $frame->setImagePage(0, 0, 0, 0);
+            }
         }
 
-        return false;
+        if ($frames->getNumberImages() > 1) {
+            $frames->writeImages($target, true);
+        } else {
+            $frames->writeImage($target);
+        }
+
+        $frames->clear();
+        $image->clear();
+    }
+
+    /**
+     * Rotate/flip the image according to its EXIF orientation (ImageMagick -auto-orient).
+     */
+    static protected function autoOrient(\Imagick $image) {
+
+        if (method_exists($image, 'autoOrient')) {
+            $image->autoOrient();
+            return;
+        }
+
+        switch ($image->getImageOrientation()) {
+            case \Imagick::ORIENTATION_TOPRIGHT: $image->flopImage(); break;
+            case \Imagick::ORIENTATION_BOTTOMRIGHT: $image->rotateImage('#000', 180); break;
+            case \Imagick::ORIENTATION_BOTTOMLEFT: $image->flipImage(); break;
+            case \Imagick::ORIENTATION_LEFTTOP: $image->transposeImage(); break;
+            case \Imagick::ORIENTATION_RIGHTTOP: $image->rotateImage('#000', 90); break;
+            case \Imagick::ORIENTATION_RIGHTBOTTOM: $image->transverseImage(); break;
+            case \Imagick::ORIENTATION_LEFTBOTTOM: $image->rotateImage('#000', -90); break;
+            default: return;
+        }
+        $image->setImageOrientation(\Imagick::ORIENTATION_TOPLEFT);
+    }
+
+    /**
+     * Offset of a $box_width x $box_height region placed by ImageMagick gravity inside a
+     * $width x $height image (negative when the box is larger, as used by extentImage()).
+     */
+    static protected function gravityOffset($gravity, $width, $height, $box_width, $box_height) {
+
+        $gravity = strtolower($gravity);
+        $dx = $width - $box_width;
+        $dy = $height - $box_height;
+
+        if (strpos($gravity, 'west') !== false) $x = 0;
+        else if (strpos($gravity, 'east') !== false) $x = $dx;
+        else $x = intdiv($dx, 2);
+
+        if (strpos($gravity, 'north') === 0) $y = 0;
+        else if (strpos($gravity, 'south') === 0) $y = $dy;
+        else $y = intdiv($dy, 2);
+
+        return array($x, $y);
     }
 
     /**

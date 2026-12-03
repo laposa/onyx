@@ -801,7 +801,7 @@ CREATE TABLE common_file (
                     $file_info['extra-detail'] = "PDF info unavailable: " . $e->getMessage();
                 }
             } else if (preg_match("/^image/", $file_info['mime-type'])) {
-                $file_info['extra-detail'] = local_exec("identify " . escapeshellarg($fp));
+                $file_info['extra-detail'] = self::identifyImage($fp);
             }
         }
         
@@ -1140,4 +1140,22 @@ CREATE TABLE common_file (
         return true;
     }
     
+
+    /**
+     * Image dimensions and EXIF data (same as the previous "bin/identify" shell script)
+     */
+    static function identifyImage($fp) {
+
+        $result = '';
+
+        try {
+            $image = new \Imagick();
+            $image->pingImage($fp);
+            foreach ($image as $frame) $result .= $frame->identifyFormat("width %w x height %h\n%[EXIF:*]");
+        } catch (\Exception $e) {
+            msg("common_file.identifyImage(): " . $e->getMessage(), 'error', 2); // i.e. SVG is not supported
+        }
+
+        return $result;
+    }
 }
