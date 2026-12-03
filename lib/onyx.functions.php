@@ -352,50 +352,6 @@ function getTemplatesInfo() {
 }
 
 /**
- * shell_exec wrapper calling local shell scripts
- *
- * @param string $command
- * @return string|bool
- */
-
-function local_exec($command) {
-
-    $command = escapeshellcmd($command);
-    msg("Calling: local_exec($command)", "ok", 2);
-    //explode to get filename
-    $c = explode(" ", $command);
-
-    $command_file = ONYX_PROJECT_DIR . 'bin/' . $c[0];
-    $command_full = ONYX_PROJECT_DIR . 'bin/' . $command;
-
-    if (!file_exists($command_file)) {
-        $command_file = ONYX_DIR . 'bin/' . $c[0];
-        $command_full = ONYX_DIR . 'bin/' . $command;
-    }
-
-    if (file_exists($command_file)) {
-        if (is_executable($command_file)) {
-            msg("Calling: local_exec($command_full)", "ok", 3);
-            ob_start();
-            passthru($command_full, $status);
-            $result = ob_get_contents();
-            if ($status > 0) {
-                msg("command: $command_full, return: $result, status: $status", 'error', 3);
-            }
-            ob_end_clean(); //Use this instead of ob_flush()
-            return $result;
-        } else {
-            msg("Command $command_file is not executable", 'error');
-            return false;
-        }
-
-    } else {
-        msg("Command $command_file not found", 'error');
-        return false;
-    }
-}
-
-/**
  * used for data export
  *
  * @param unknown_type $string

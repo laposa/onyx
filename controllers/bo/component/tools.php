@@ -127,13 +127,6 @@ class Onyx_Controller_Bo_Component_Tools extends Onyx_Controller {
 
             break;
             
-            case 'backup':
-            
-                $_Onyx = new Onyx_Request("bo/component/backup");
-                $this->tpl->assign('SUB_CONTENT', $_Onyx->getContent());
-            
-            break;
-
             default:
             
                 $this->tpl->parse('content.menu');

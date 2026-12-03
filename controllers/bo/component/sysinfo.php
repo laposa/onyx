@@ -41,8 +41,12 @@ class Onyx_Controller_Bo_Component_Sysinfo extends Onyx_Controller {
         $sysinfo = array();
             
         $sysinfo['uname'] = php_uname();
-        $sysinfo['uptime'] = shell_exec('uptime');
-        $sysinfo['id'] = shell_exec('id');
+        // no shell in the container: build the uptime/id information in PHP
+        $uptime = is_readable('/proc/uptime') ? (int)explode(' ', file_get_contents('/proc/uptime'))[0] : 0;
+        $sysinfo['uptime'] = sprintf('up %d days, %02d:%02d', intdiv($uptime, 86400), intdiv($uptime % 86400, 3600), intdiv($uptime % 3600, 60));
+        $user = function_exists('posix_getpwuid') ? posix_getpwuid(posix_geteuid()) : false;
+        $group = function_exists('posix_getgrgid') ? posix_getgrgid(posix_getegid()) : false;
+        $sysinfo['id'] = sprintf('uid=%d(%s) gid=%d(%s)', getmyuid(), $user['name'] ?? '?', getmygid(), $group['name'] ?? '?');
         $sysinfo['pwd'] = getcwd();
         $sysinfo['server_software'] = getenv('SERVER_SOFTWARE');
         $sysinfo['php'] = phpversion();
