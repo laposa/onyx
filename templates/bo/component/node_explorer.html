@@ -40,6 +40,16 @@
         }
     });
 
+    // keep the currently active item highlighted when a level is reloaded (e.g. navRefresh after a priority change),
+    // otherwise the server falls back to the active page from the initial page load (or to none at all)
+    document.body.addEventListener('htmx:configRequest', function(event) {
+        const list = event.detail.elt;
+        if (!list.matches || !list.matches('ul.navigation-list')) return;
+
+        const activeItem = list.querySelector(':scope > li.navigation-list-item.active');
+        if (activeItem) event.detail.parameters['active'] = activeItem.dataset.sourceId;
+    });
+
     function scrollToActive(list) {
         var activeItem = list.querySelector('li.active');
         var explorer = document.querySelector('.levels');
