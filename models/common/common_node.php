@@ -2010,31 +2010,29 @@ CREATE INDEX common_node_custom_fields_idx ON common_node USING gin (custom_fiel
 
             $item_data['priority'] = 0;
 
+            // priority is an integer column, so only integer midpoints can be stored;
+            // when there is no free integer between the neighbours, re-sort all siblings
             if($prev && $next) {
-                if ($prev['priority'] - $next['priority'] <= 1) {
-                    $this->resortChildrenPriorities($children, $item_data, $between[0], $between[1]);
-                    return true;
+                if ((int) $prev['priority'] - (int) $next['priority'] < 2) {
+                    return $this->resortChildrenPriorities($children, $item_data, $between[0], $between[1]);
                 } else {
-                    $item_data['priority'] = ($prev['priority'] + $next['priority']) / 2;
+                    $item_data['priority'] = intdiv((int) $prev['priority'] + (int) $next['priority'], 2);
                 }
             }
 
             if($prev && !$next) {
-                if ($prev['priority'] <= 1) {
-                    $this->resortChildrenPriorities($children, $item_data, $between[0], $between[1]);
-                    return true;
+                if ((int) $prev['priority'] < 2) {
+                    return $this->resortChildrenPriorities($children, $item_data, $between[0], $between[1]);
                 } else {
-                    $item_data['priority'] = $prev['priority'] / 2;
+                    $item_data['priority'] = intdiv((int) $prev['priority'], 2);
                 }
             }
 
             if(!$prev && $next) {
-                $item_data['priority'] = $next['priority'] + 100;
+                $item_data['priority'] = (int) $next['priority'] + 100;
             }
 
-            $this->nodeUpdate($item_data);
-            
-            return true;
+            return $this->nodeUpdate($item_data);
             
         } else {
 
@@ -2062,12 +2060,24 @@ CREATE INDEX common_node_custom_fields_idx ON common_node USING gin (custom_fiel
         array_splice($children, $position, 0, [$item_data]);
         
         $children_count = count($children);
-        
+        $result = true;
+
         foreach ($children as $key => $child) {
             $new_priority = ($children_count - $key) * 100;
-            $child['priority'] = $new_priority;
-            $this->nodeUpdate($child);
+
+            if ($child['id'] == $item_data['id']) {
+                // moved item: full update, as parent/container may have changed as well
+                $item_data['priority'] = $new_priority;
+                $result = $this->nodeUpdate($item_data) && $result;
+            } else if ((int) $child['priority'] !== $new_priority) {
+                // siblings: raw listing() rows must not be passed to nodeUpdate(), which expects decoded data
+                // (it would corrupt custom_fields and wipe display_permission_group_acl);
+                // updateSingleAttribute() loads decoded data via getDetail(), so modified and a full revision are kept
+                $result = $this->updateSingleAttribute('priority', $new_priority, $child['id']) && $result;
+            }
         }
+
+        return $result;
     }
     
     /**
