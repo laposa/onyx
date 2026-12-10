@@ -784,7 +784,11 @@ CREATE INDEX common_node_custom_fields_idx ON common_node USING gin (custom_fiel
             }
         }
     
-        if (!isset($node_data['parent_container']) || !is_numeric($node_data['parent_container'])) $node_data['parent_container'] = 0;
+        if (!isset($node_data['parent_container']) || !is_numeric($node_data['parent_container'])) {
+            $parent_node_data = $this->detail($node_data['parent']);
+            if ($parent_node_data['node_group'] == 'layout') $node_data['parent_container'] = 1; // use container 1 for layouts
+            else $node_data['parent_container'] = 0;
+        }
         if (!isset($node_data['priority']) || !is_numeric($node_data['priority'])) $node_data['priority'] = 0;
         
         $bo_user_id = Onyx_Bo_Authentication::getInstance()->getUserId();
