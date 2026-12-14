@@ -1,11 +1,12 @@
-// Command project is a reference onyx-go project. A real project copies
-// default-templates/ into its own views/ package instead of importing it.
+// Command project is a reference onyx-go project, meant to be copied. See
+// README_GO.md.
 package main
 
 import (
 	"log"
 
 	onyx "github.com/laposa/onyx/app-go"
+	// In your project, import your own copy instead: "mysite/views"
 	views "github.com/laposa/onyx/app-go/default-templates"
 )
 
@@ -15,6 +16,8 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// Public folders, relative to ONYX_PROJECT_DIR. Add a line for every other
+	// folder in public_html that the site uses, e.g. fonts.
 	app.Static("/css/", "public_html/css")
 	app.Static("/js/", "public_html/js")
 	app.Static("/images/", "public_html/images")

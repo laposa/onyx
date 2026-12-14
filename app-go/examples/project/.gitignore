@@ -1,0 +1,9 @@
+# Local settings
+.env
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Compiled app
+/mysite
