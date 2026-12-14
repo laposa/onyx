@@ -5,8 +5,8 @@ package main
 import (
 	"log"
 
-	onyx "github.com/laposa/onyx-go"
-	views "github.com/laposa/onyx-go/default-templates"
+	onyx "github.com/laposa/onyx/app-go"
+	views "github.com/laposa/onyx/app-go/default-templates"
 )
 
 func main() {

@@ -3,7 +3,7 @@ package settings
 import (
 	"testing"
 
-	"github.com/laposa/onyx-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/model"
 )
 
 func rows() []model.ConfigRow {

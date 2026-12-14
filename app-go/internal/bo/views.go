@@ -6,8 +6,8 @@ import (
 	g "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 
-	"github.com/laposa/onyx-go/internal/auth"
-	"github.com/laposa/onyx-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/auth"
+	"github.com/laposa/onyx/app-go/internal/model"
 )
 
 const (

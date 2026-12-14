@@ -8,7 +8,7 @@ import (
 	g "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 
-	onyx "github.com/laposa/onyx-go"
+	onyx "github.com/laposa/onyx/app-go"
 )
 
 // Site is the HTML document wrapper (legacy templates/node/site/default.html)

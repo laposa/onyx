@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/laposa/onyx-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/model"
 )
 
 func md5hex(s string) string {

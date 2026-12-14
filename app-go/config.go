@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/laposa/onyx-go/internal/auth"
-	"github.com/laposa/onyx-go/internal/dotenv"
+	"github.com/laposa/onyx/app-go/internal/auth"
+	"github.com/laposa/onyx/app-go/internal/dotenv"
 )
 
 // Config holds everything onyx-go needs to run. Use ConfigFromEnv to read it

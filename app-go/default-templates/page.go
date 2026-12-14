@@ -4,7 +4,7 @@ import (
 	g "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 
-	onyx "github.com/laposa/onyx-go"
+	onyx "github.com/laposa/onyx/app-go"
 )
 
 // PageDefault ports templates/node/page/default.html.

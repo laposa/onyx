@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/laposa/onyx-go/internal/db"
-	"github.com/laposa/onyx-go/internal/settings"
+	"github.com/laposa/onyx/app-go/internal/db"
+	"github.com/laposa/onyx/app-go/internal/settings"
 )
 
 var pagePathRe = regexp.MustCompile(`^/page/([0-9]+)$`)

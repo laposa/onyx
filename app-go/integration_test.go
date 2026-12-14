@@ -11,7 +11,7 @@ import (
 
 	g "maragu.dev/gomponents"
 
-	"github.com/laposa/onyx-go/internal/testdb"
+	"github.com/laposa/onyx/app-go/internal/testdb"
 )
 
 // newTestServer starts the app against a fixture schema with renderers that

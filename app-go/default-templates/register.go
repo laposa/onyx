@@ -3,7 +3,7 @@
 // (e.g. as views/) and adapt it; onyx-go itself does not import it.
 package views
 
-import onyx "github.com/laposa/onyx-go"
+import onyx "github.com/laposa/onyx/app-go"
 
 // Register registers all default renderers. Call it before registering
 // project-specific renderers so the project ones override these.

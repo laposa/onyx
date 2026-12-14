@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/laposa/onyx-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/model"
 )
 
 // ErrNotFound is returned when a requested row does not exist.

@@ -5,7 +5,7 @@ package settings
 import (
 	"strconv"
 
-	"github.com/laposa/onyx-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/model"
 )
 
 // Conf is configuration as object → property → value.

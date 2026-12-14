@@ -1,7 +1,7 @@
 # Default templates
 
 Starter Gomponents renderers ported from the legacy Onyx core templates
-(`onyx_legacy/templates/node/*`). They keep the legacy markup and CSS classes, so existing
+(`templates/node/*`). They keep the legacy markup and CSS classes, so existing
 project stylesheets keep working.
 
 These templates are **not imported by onyx-go**. Copy the folder into a project (e.g. as

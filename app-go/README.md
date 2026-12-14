@@ -13,6 +13,23 @@ onyx-go is a library. A project imports it, registers Gomponents renderers and r
 [examples/project/main.go](examples/project/main.go) and
 [default-templates/](default-templates/), which projects copy and adapt.
 
+The module lives in the `app-go` folder of the Onyx repository, so its import path is
+`github.com/laposa/onyx/app-go` (package name `onyx`):
+
+```go
+import onyx "github.com/laposa/onyx/app-go"
+```
+
+Releases are tagged with the folder prefix, e.g. `app-go/v0.1.0`. Plain `v1.x` tags belong to
+PHP Onyx and do not apply to this module.
+
+To develop a project against a local checkout, run this in the project and keep `go.work` out
+of git:
+
+```bash
+go work init . /path/to/onyx/app-go
+```
+
 ## Development
 
 Requires Go (see `go.mod`) and, for integration tests, Docker or any PostgreSQL.

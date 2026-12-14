@@ -8,8 +8,8 @@ import (
 	g "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 
-	"github.com/laposa/onyx-go/internal/model"
-	"github.com/laposa/onyx-go/internal/settings"
+	"github.com/laposa/onyx/app-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/settings"
 )
 
 // Node is a row of common_node. See the field docs in the model package.

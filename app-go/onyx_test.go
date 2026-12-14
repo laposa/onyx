@@ -9,7 +9,7 @@ import (
 	g "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 
-	"github.com/laposa/onyx-go/internal/settings"
+	"github.com/laposa/onyx/app-go/internal/settings"
 )
 
 func renderString(t *testing.T, n g.Node) string {

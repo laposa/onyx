@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/laposa/onyx-go/internal/db"
-	"github.com/laposa/onyx-go/internal/testdb"
+	"github.com/laposa/onyx/app-go/internal/db"
+	"github.com/laposa/onyx/app-go/internal/testdb"
 )
 
 func TestReadOnly(t *testing.T) {

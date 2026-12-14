@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/laposa/onyx-go/internal/phpserialize"
+	"github.com/laposa/onyx/app-go/internal/phpserialize"
 )
 
 // Node is a row of common_node. Nullable text columns are read as "".

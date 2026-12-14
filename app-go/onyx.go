@@ -21,9 +21,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/laposa/onyx-go/internal/auth"
-	"github.com/laposa/onyx-go/internal/bo"
-	"github.com/laposa/onyx-go/internal/db"
+	"github.com/laposa/onyx/app-go/internal/auth"
+	"github.com/laposa/onyx/app-go/internal/bo"
+	"github.com/laposa/onyx/app-go/internal/db"
 )
 
 // App is an onyx-go application.

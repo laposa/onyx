@@ -15,7 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/laposa/onyx-go/internal/db"
+	"github.com/laposa/onyx/app-go/internal/db"
 )
 
 // Fixture credentials.

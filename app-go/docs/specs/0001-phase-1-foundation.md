@@ -4,7 +4,7 @@ Implements [intent 0001](../intents/0001-phase-1-foundation.md).
 
 ## 1. Stack
 
-- Go (current stable), module `github.com/laposa/onyx-go`
+- Go (current stable), module `github.com/laposa/onyx/app-go`
 - `net/http` (Go 1.22+ pattern routing). No web framework.
 - PostgreSQL via `github.com/jackc/pgx/v5` (`pgxpool`). PostgreSQL is the only database.
 - UI: `maragu.dev/gomponents`, HTMX and Alpine.js. BO assets are embedded with `embed.FS`.

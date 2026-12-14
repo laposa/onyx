@@ -14,9 +14,9 @@ import (
 
 	g "maragu.dev/gomponents"
 
-	"github.com/laposa/onyx-go/internal/auth"
-	"github.com/laposa/onyx-go/internal/model"
-	"github.com/laposa/onyx-go/internal/settings"
+	"github.com/laposa/onyx/app-go/internal/auth"
+	"github.com/laposa/onyx/app-go/internal/model"
+	"github.com/laposa/onyx/app-go/internal/settings"
 )
 
 //go:embed assets
