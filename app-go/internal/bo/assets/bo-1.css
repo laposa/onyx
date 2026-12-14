@@ -1,0 +1,59 @@
+/* Onyx back office. Bump the file name (bo-N.css) when changing it. */
+:root {
+  --bg: #f6f7f9;
+  --fg: #1d2330;
+  --muted: #6b7280;
+  --line: #e3e6eb;
+  --accent: #2f5bea;
+  --danger: #b42318;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[x-cloak] { display: none !important; }
+
+.bo-header {
+  display: flex; align-items: center; gap: 2rem;
+  padding: 0 1.5rem; height: 52px;
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.bo-brand { font-weight: 700; letter-spacing: .02em; color: var(--fg); text-decoration: none; }
+.bo-nav a { color: var(--muted); text-decoration: none; padding: .25rem 0; }
+.bo-nav a.active { color: var(--fg); border-bottom: 2px solid var(--accent); }
+.bo-user { margin-left: auto; display: flex; align-items: center; gap: 1rem; color: var(--muted); }
+.bo-user form { margin: 0; }
+.bo-main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 1.35rem; margin: 0 0 1rem; }
+
+button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
+
+.login { max-width: 360px; margin: 4rem auto; background: #fff; padding: 2rem; border: 1px solid var(--line); border-radius: 8px; }
+.login form { display: grid; gap: .5rem; }
+.login label { font-size: .875rem; color: var(--muted); margin-top: .5rem; }
+.login input { font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 6px; }
+.login input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.login button { margin-top: 1rem; font: inherit; padding: .6rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+.login .error { color: var(--danger); background: #fef3f2; padding: .5rem .75rem; border-radius: 6px; }
+
+.explorer { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; }
+.tree { list-style: none; margin: 0; padding: 0; }
+.tree .tree { padding-left: 1.4rem; border-left: 1px dashed var(--line); margin-left: .6rem; }
+.tree .row { display: flex; align-items: center; gap: .5rem; padding: .3rem .25rem; border-radius: 4px; }
+.tree .row:hover { background: var(--bg); }
+.tree .row.unpublished .title { color: var(--muted); }
+.toggle, .toggle-spacer { width: 1.2rem; height: 1.2rem; flex: none; }
+.toggle { border: 0; background: none; cursor: pointer; padding: 0; color: var(--muted); }
+.toggle::before { content: "▸"; display: inline-block; transition: transform .15s; }
+.toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+.toggle.htmx-request::before { content: "…"; }
+.badge { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; padding: .05rem .4rem; border-radius: 3px; background: #eef0f3; color: var(--muted); flex: none; }
+.badge.group-page { background: #e8efff; color: #2f5bea; }
+.badge.group-layout { background: #f1ebff; color: #6941c6; }
+.badge.group-content { background: #e7f7ef; color: #087443; }
+.badge.group-container, .badge.group-site { background: #fff4e5; color: #b54708; }
+.title { font-weight: 500; }
+.meta { color: var(--muted); font-size: .8rem; }
+.status { font-size: .75rem; color: var(--danger); }
+.view { margin-left: auto; font-size: .8rem; color: var(--accent); }
