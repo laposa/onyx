@@ -661,20 +661,27 @@ variety.stock, price.date, product.publish, product.modified, variety.sku, varie
 
     function getProductHomepage($product_id) {
 
-        require_once('models/common/common_node.php');
-        $Node = new common_node();
+        if (!is_numeric($product_id)) return false;
 
-        if (is_numeric($product_id)) {
-            if (!is_array($this->_cache_product_in_node)) $this->_cache_product_in_node = $Node->listing("node_group = 'page' AND node_controller ~ 'product'", 'id ASC');
-            foreach ($this->_cache_product_in_node as $p) {
-                //return first in list - it's homepage
-                if ($p['content'] == $product_id) return $p;
+        // build product_id => homepage index once, lookups are then O(1)
+        // (a linear scan per call made e.g. the sitemap O(n^2) and time out)
+        if (!is_array($this->_cache_product_in_node)) {
+            require_once('models/common/common_node.php');
+            $Node = new common_node();
+            $this->_cache_product_in_node = [];
+            $pages = $Node->listing("node_group = 'page' AND node_controller ~ 'product'", 'id ASC');
+            if (is_array($pages)) {
+                foreach ($pages as $p) {
+                    if (!is_numeric($p['content'])) continue;
+                    $key = (string) ($p['content'] + 0);
+                    // first in list (lowest id) is the homepage
+                    if (!isset($this->_cache_product_in_node[$key])) $this->_cache_product_in_node[$key] = $p;
+                }
             }
-            //return true is search complete, but no page found
-            return true;
-        } else {
-            return false;
         }
+
+        //return true if search complete, but no page found
+        return $this->_cache_product_in_node[(string) ($product_id + 0)] ?? true;
 
     }
 
