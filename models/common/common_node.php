@@ -1637,77 +1637,55 @@ CREATE INDEX common_node_custom_fields_idx ON common_node USING gin (custom_fiel
     function getFlatSitemap()
     {
         $sql = "
-        -- get all nodes where every parent node in their hierarchy is published.
+        -- published nodes reachable through published site/container/page parents
         WITH RECURSIVE node_tree AS (
-            SELECT 
-                id, parent, title, page_title, node_group, node_controller, content, display_in_menu, publish, priority, strapline, display_permission, modified, require_login
-            FROM 
-                common_node
-            WHERE 
-                parent = 0
+            SELECT id, node_group
+            FROM common_node
+            WHERE parent = 0
                 AND publish >= 1
-
-            UNION 
-
-            SELECT 
-                cn.id, cn.parent, cn.title, cn.page_title, cn.node_group, cn.node_controller, cn.content, cn.display_in_menu, cn.publish, cn.priority, cn.strapline, cn.display_permission, cn.modified, cn.require_login
-            FROM 
-                common_node cn
-            INNER JOIN 
-                node_tree nt ON cn.parent = nt.id
-            WHERE 
-                cn.publish >= 1
-                AND cn.node_group IN ('site', 'container', 'page') 
-        ),
-
-        -- get last modified for all pages and their children
-        modified_tree AS (
-            SELECT 
-                id, parent, node_group, modified, id as root, 0 as level
-            FROM 
-                common_node
-            WHERE
-                node_group = 'page'
 
             UNION
 
-            SELECT 
-                cn.id, cn.parent, cn.node_group, cn.modified, mt.root, mt.level + 1
-            FROM
-                common_node cn
-            INNER JOIN
-                modified_tree mt ON cn.parent = mt.id
-            WHERE
-                -- for 0 level, we want to include all nodes
-                -- for > 0 level, we want to include only childs of layout and content
-                (mt.level = 0 OR mt.node_group IN ('layout', 'content'))
+            SELECT cn.id, cn.node_group
+            FROM common_node cn
+            INNER JOIN node_tree nt ON cn.parent = nt.id
+            WHERE cn.publish >= 1
+                AND cn.node_group IN ('site', 'container', 'page')
         ),
 
-        -- get last modified by selecting the max modified date for each root node / page
+        -- last modified for the sitemap pages only: the page, its direct children
+        -- and everything under layout and content children
+        modified_tree AS (
+            SELECT cn.id, cn.node_group, cn.modified, cn.id AS root, 0 AS level
+            FROM node_tree nt
+            INNER JOIN common_node cn ON cn.id = nt.id
+            WHERE nt.node_group = 'page'
+                AND (cn.require_login IS NULL OR cn.require_login = 0)
+                AND cn.display_permission = 0
+                AND cn.display_in_menu > 0
+                AND cn.parent != " . $this->conf['id_map-system_navigation'] . "
+                AND cn.parent != " . $this->conf['id_map-ecommerce_navigation'] . "
+
+            UNION
+
+            SELECT cn.id, cn.node_group, cn.modified, mt.root, mt.level + 1
+            FROM common_node cn
+            INNER JOIN modified_tree mt ON cn.parent = mt.id
+            WHERE mt.level = 0 OR mt.node_group IN ('layout', 'content')
+        ),
+
+        -- one row per sitemap page
         max_modified AS (
-            SELECT 
-                root, MAX(modified) as modified
-            FROM 
-                modified_tree
-            GROUP BY 
-                root
+            SELECT root, MAX(modified) AS modified
+            FROM modified_tree
+            GROUP BY root
         )
 
-        SELECT DISTINCT 
-            nt.id, nt.parent, nt.title as name, nt.page_title as title, nt.node_group, nt.node_controller, nt.content, nt.display_in_menu, nt.publish, nt.priority, nt.strapline, nt.display_permission, mm.modified
-        FROM 
-            node_tree nt
-        LEFT JOIN 
-            max_modified mm ON nt.id = mm.root
-        WHERE 
-            nt.node_group = 'page'
-            AND (nt.require_login IS NULL OR nt.require_login = 0)
-            AND nt.display_permission = 0
-            AND nt.display_in_menu > 0
-            AND nt.parent != " . $this->conf['id_map-system_navigation'] . " 
-            AND nt.parent != " . $this->conf['id_map-ecommerce_navigation'] . "
-        ORDER BY 
-            nt.id ASC
+        SELECT
+            n.id, n.parent, n.title AS name, n.page_title AS title, n.node_group, n.node_controller, n.content, n.display_in_menu, n.publish, n.priority, n.strapline, n.display_permission, mm.modified
+        FROM max_modified mm
+        INNER JOIN common_node n ON n.id = mm.root
+        ORDER BY n.id ASC
         ";
 
         $records = $this->executeSql($sql);
