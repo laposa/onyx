@@ -368,6 +368,15 @@ onyxGlobalConfSetValue('ONYX_BACKOFFICE_REQUIRE_CUSTOMER_LOGIN', false);
 onyxGlobalConfSetValue('ONYX_MEDIA_LIBRARY_ROOT_UPLOAD', false);
 
 /**
+ * file extensions allowed for uploads, comma separated
+ * the first list applies to all uploads including public forms, the second one only to media library in back office
+ * never add anything what web server or browser could execute (i.e. php, phtml, phar, html, htaccess)
+ */
+
+onyxGlobalConfSetValue('ONYX_UPLOAD_ALLOWED_EXTENSIONS', 'jpg,jpeg,png,gif,webp,avif,heic,heif,bmp,tif,tiff,pdf,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,rtf,txt,csv,mp3,mp4,m4a,m4v,mov,webm,zip');
+onyxGlobalConfSetValue('ONYX_MEDIA_LIBRARY_ALLOWED_EXTENSIONS', ONYX_UPLOAD_ALLOWED_EXTENSIONS . ',svg,ico');
+
+/**
  * mark object as invalid when using null on required attributes?
  */
 

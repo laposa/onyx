@@ -422,12 +422,12 @@ CREATE INDEX common_node_custom_fields_idx ON common_node USING gin (custom_fiel
         
         //node type filter
         if ($filter['node_group'] ?? null) {
-            $add_to_where .= " AND common_node.node_group = '{$filter['node_group']}'";
+            $add_to_where .= " AND common_node.node_group = " . $this->db->quote((string) $filter['node_group']);
         }
         
         //node_controller filter
         if ($filter['node_controller'] ?? null) {
-            $add_to_where .= " AND common_node.node_controller = '{$filter['node_controller']}'";
+            $add_to_where .= " AND common_node.node_controller = " . $this->db->quote((string) $filter['node_controller']);
         }
         
         //parent filter

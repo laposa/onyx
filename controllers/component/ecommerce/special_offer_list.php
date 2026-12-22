@@ -23,7 +23,8 @@ class Onyx_Controller_Component_Ecommerce_Special_Offer_list extends Onyx_Contro
         $offer_group_id = (int) $this->GET['offer_group_id'];
         $campaign_category_id = (int) $this->GET['campaign_category_id'];
         $roundel_category_id = (int) $this->GET['roundel_category_id'];
-        $template = (string) $this->GET['template'];
+        // used in name of the component
+        $template = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) $this->GET['template']);
         $includeForthcoming = $_SESSION['fe_edit_mode'] == 'edit';
 
         if ($this->GET['taxonomy_tree_id']) {

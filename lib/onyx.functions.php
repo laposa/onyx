@@ -460,26 +460,53 @@ function php_multisort($data,$keys){
 
     // List original keys
     $idkeys=array_keys($data);
-    // Sort Expression
-    $i=0;
-    foreach ($keys as $k){
-        if($i>0){$sort.=',';}
-        else {$sort='';}
-        $sort.="\$cols['".$k['key']."']";
-        if($k['sort'] ?? null){$sort.=',SORT_'.strtoupper($k['sort']);}
-        if($k['type'] ?? null){$sort.=',SORT_'.strtoupper($k['type']);}
-        $i++;
+
+    // Only these values are accepted, anything else is ignored
+    $orders = array('ASC' => SORT_ASC, 'DESC' => SORT_DESC);
+    $types = array('REGULAR' => SORT_REGULAR, 'NUMERIC' => SORT_NUMERIC, 'STRING' => SORT_STRING,
+        'LOCALE_STRING' => SORT_LOCALE_STRING, 'NATURAL' => SORT_NATURAL);
+
+    // Build arguments for array_multisort (columns and $idkeys must be passed as references)
+    $args = array();
+    $columns = array();
+    foreach (array_values($keys) as $i => $k) {
+        $columns[$i] = $cols[$k['key']];
+        $args[] = &$columns[$i];
+        $order = strtoupper($k['sort'] ?? '');
+        $type = strtoupper($k['type'] ?? '');
+        if (isset($orders[$order])) $args[] = $orders[$order];
+        if (isset($types[$type])) $args[] = $types[$type];
     }
-    $sort.=',$idkeys';
+    $args[] = &$idkeys;
     // Sort Funct
-    $sort='array_multisort('.$sort.');';
-    eval($sort);
+    array_multisort(...$args);
     // Rebuild Full Array
     foreach($idkeys as $idkey){
         $result[$idkey]=$data[$idkey];
     }
 
     return $result;
+}
+
+/**
+ * Build SQL LIMIT clause
+ *
+ * @param mixed $limit "offset,count" (i.e. "0,10") or just a count
+ * @return string SQL containing only integers, or an empty string when $limit is empty or not valid
+ */
+function onyxGetLimitSql($limit)
+{
+    $limit = trim((string) $limit);
+
+    if (preg_match('/^(\d+)\s*,\s*(\d+)$/D', $limit, $matches)) {
+        return ' LIMIT ' . (int) $matches[2] . ' OFFSET ' . (int) $matches[1];
+    }
+
+    if (preg_match('/^\d+$/D', $limit)) return ' LIMIT ' . (int) $limit;
+
+    if ($limit !== '') msg('Ignoring invalid SQL limit', 'error', 1);
+
+    return '';
 }
 
 /**

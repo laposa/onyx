@@ -322,14 +322,7 @@ class Onyx_Db {
         if ($order != '') $order = " ORDER BY $order";
 
         // prepare limit query
-        if (preg_match('/[0-9]*,[0-9]*/', $limit)) {
-            $limit = explode(',', $limit);
-            $limit = " LIMIT {$limit[1]} OFFSET {$limit[0]}";
-        } else if (is_numeric($limit)) {
-            $limit = " LIMIT $limit";
-        } else {
-            $limit = '';
-        }
+        $limit = onyxGetLimitSql($limit);
 
         //  execute query
         $sql = "SELECT * FROM {$this->_class_name} $where $order $limit";
