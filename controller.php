@@ -384,37 +384,23 @@ class Onyx_Controller {
             $this->GET = array_merge_recursive_distinct($this->GET, $parsed_get);
         }
 
-        $module = $request[0];
+        // Only the part before the first ~ can select controller and view.
+        // Everything after it are parameters, which can contain user input (see parseContentTags).
+        $module = explode('~', $request[0]);
 
         // view and controller
-        $vc = explode('@', $module);
-
-        if (count($vc) > 0) {
-            $m['controller'] = $vc[0];
-            if (isset($vc[1])) $m['view'] = $vc[1];
-            else $m['view'] = $vc[0];
-        } else {
-            $m['controller'] = $module;
-            $m['view'] = $module;
-        }
+        $vc = explode('@', $module[0]);
+        $m['controller'] = $vc[0];
+        $m['view'] = $vc[1] ?? $vc[0];
 
         // 2nd method: parse proprietary syntax
         // It was introduces to allow passign different parameters to different controllers using the same variable name/
         // Consider deprication this feature.
         // valid syntax controller@view~param:value~
         // TODO: allow controller~param:value~@view~param:value~
-        if (preg_match('/([^\~]*)\~([^\~]*)\~/i', $m['view'], $match)) {
-            // variables
-            parse_str(preg_replace('/:/', '&', $match[2]), $parsed_GET);
+        if (count($module) > 2) { // both opening and closing ~ are present
+            parse_str(preg_replace('/:/', '&', $module[1]), $parsed_GET);
             $this->GET = array_merge($this->GET, $parsed_GET);
-
-            // view and controller
-            if (preg_match('/(.*)@([^~]*)/', $match[1], $module_override)) {
-                $m['controller'] = $module_override[1];
-                $m['view'] = $module_override[2];
-            } else {
-                $m['controller'] = $m['view'] = $match[1];
-            }
         }
 
         return $m;

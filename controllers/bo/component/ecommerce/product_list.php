@@ -62,11 +62,10 @@ class Onyx_Controller_Bo_Component_Ecommerce_Product_List extends Onyx_Controlle
             $sortby = "modified";
         }
         
-        if ($_SESSION['bo']['product-list-sort-direction'] ?? false) {
-            $direction = $_SESSION['bo']['product-list-sort-direction'];
-        } else {
-            $direction = "DESC";
-        }
+        // the value comes from the request (or from an older session), accept only known directions
+        $direction = strtoupper((string) ($_SESSION['bo']['product-list-sort-direction'] ?? ''));
+        if (!in_array($direction, ['ASC', 'DESC'], true)) $direction = 'DESC';
+        $_SESSION['bo']['product-list-sort-direction'] = $direction;
         
         //msg("Sorted by $sortby $direction");
         $product_list_sorted = array();

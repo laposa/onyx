@@ -39,16 +39,6 @@ class Onyx_Controller_Uri_Mapping extends Onyx_Controller {
             $controller_request = $custom_translate;
             $translate = false;
 
-            //force login when request is from bo/ folder
-            //similar check is done in Onyx_Bootstrap
-            if (preg_match('/bo\//', $controller_request)) {
-
-                $auth = Onyx_Bo_Authentication::getInstance()->login();
-                if (!$auth) $controller_request = 'sys/401';
-                // don't allow to save this request to the cache
-                $this->container->set('omit_cache', true);
-            }
-
         }
 
         /**
@@ -122,6 +112,9 @@ class Onyx_Controller_Uri_Mapping extends Onyx_Controller {
 
         if ($action_to_process) {
 
+            // must stay directly before processing, so it covers every way the action can be set
+            $action_to_process = $this->requireLoginForBackoffice($action_to_process);
+
             $page_data = $this->processMappedAction($action_to_process);
 
             /**
@@ -137,6 +130,29 @@ class Onyx_Controller_Uri_Mapping extends Onyx_Controller {
         }
 
         return true;
+    }
+
+    /**
+     * Force login when the action is from bo/ folder
+     *
+     * Onyx_Bootstrap does a similar check, but only on the raw request. Parameters embedded in the request
+     * are URL-decoded later (see Onyx_Controller::_explodeRequest), so the final action has to be checked too.
+     *
+     * @param string $action_to_process
+     * @return string the same action, or sys/401 when not logged in
+     */
+
+    protected function requireLoginForBackoffice($action_to_process) {
+
+        if (!preg_match('/bo\//', $action_to_process)) return $action_to_process;
+
+        // don't allow to save this request to the cache
+        $this->container->set('omit_cache', true);
+
+        // login() also checks the IP whitelist
+        if (!Onyx_Bo_Authentication::getInstance()->login()) return 'sys/401';
+
+        return $action_to_process;
     }
 
     /**

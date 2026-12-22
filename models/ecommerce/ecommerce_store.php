@@ -396,16 +396,7 @@ CREATE INDEX ecommerce_store_type_id_idx ON ecommerce_store (type_id);
          * prepare limit query
          */
          
-        if (preg_match('/[0-9]*,[0-9]*/', $limit)) {
-            
-            $limit = explode(',', $limit);
-            $limit = " LIMIT {$limit[1]} OFFSET {$limit[0]}";
-            
-        } else {
-            
-            $limit = '';
-            
-        }
+        $limit = onyxGetLimitSql($limit);
         
         /**
          * build SQL query

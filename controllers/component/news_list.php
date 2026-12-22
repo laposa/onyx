@@ -46,7 +46,7 @@ class Onyx_Controller_Component_News_List extends Onyx_Controller_List {
         else if (is_numeric($node_data['parent'])) $blog_node_id = $node_data['parent'];
         else $blog_node_id = $this->Node->conf['id_map-blog'];
 
-        if (strlen(trim($this->GET['node_controller'] ?? '')) > 0) $node_controller = $this->GET['node_controller'];
+        if (preg_match('/^[a-z0-9_\-]+$/iD', $this->GET['node_controller'] ?? '')) $node_controller = $this->GET['node_controller'];
         else $node_controller = 'news';
 
         /**

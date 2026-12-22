@@ -304,17 +304,31 @@ CREATE TABLE common_file (
      * @param unknown_type $overwrite
      * not used
      * 
+     * @param string $allowed_extensions
+     * comma separated list of allowed file extensions
+     * 
      * @return mixed
      * string returned when upload to the save_dir was successfull
      * array returned when saved to temporary folder with saved file information 
      * false returned on failure
      */
      
-    function getSingleUpload($file, $save_dir, $overwrite = true) {
+    function getSingleUpload($file, $save_dir, $overwrite = true, $allowed_extensions = ONYX_UPLOAD_ALLOWED_EXTENSIONS) {
     
         $file = $file ?? [];
         $upload_file = $file['tmp_name'];
         $safe_filename = $this->nameToSafe($file['name']);
+
+        if (!self::isAllowedExtension($safe_filename, $allowed_extensions)) {
+            msg("File type of '$safe_filename' is not allowed.", 'error');
+            return false;
+        }
+
+        if (!self::getSafePath($save_dir, 'var/')) {
+            msg("common_file.getSingleUpload(): Files can't be saved to this folder", 'error');
+            return false;
+        }
+
         $tmp_file = ONYX_PROJECT_DIR . "var/tmp/" . $safe_filename;
         $save_file = $save_dir . $safe_filename;
         $save_file_full = ONYX_PROJECT_DIR . $save_file;
@@ -378,6 +392,63 @@ CREATE TABLE common_file (
         }
     }
     
+    /**
+     * check file extension against a list of allowed extensions
+     * 
+     * @param string $filename
+     * file name
+     * 
+     * @param string $allowed_extensions
+     * comma separated list of allowed file extensions
+     * 
+     * @return boolean
+     */
+     
+    static function isAllowedExtension($filename, $allowed_extensions = ONYX_UPLOAD_ALLOWED_EXTENSIONS) {
+    
+        $extension = strtolower(pathinfo((string) $filename, PATHINFO_EXTENSION));
+        $allowed = array_map('trim', explode(',', strtolower($allowed_extensions)));
+
+        return $extension !== '' && in_array($extension, $allowed, true);
+    }
+
+    /**
+     * get full path only if it is located inside of the allowed directory
+     * 
+     * @param string $path
+     * path relative to the project directory, or full path
+     * 
+     * @param string $allowed_directory
+     * directory relative to the project directory, i.e. var/files/
+     * 
+     * @return mixed
+     * full path (the last part doesn't need to exist), or false when path isn't allowed
+     */
+     
+    static function getSafePath($path, $allowed_directory) {
+    
+        $path = (string) $path;
+
+        // no stream wrappers, no null bytes, no parent directories
+        if ($path === '' || str_contains($path, '://') || str_contains($path, "\0")) return false;
+        if (in_array('..', explode('/', $path), true)) return false;
+
+        if (!str_starts_with($path, ONYX_PROJECT_DIR)) $path = ONYX_PROJECT_DIR . $path;
+
+        // realpath also resolves symlinks
+        $root = realpath(ONYX_PROJECT_DIR . $allowed_directory);
+        $real_path = realpath($path);
+        if ($real_path === false) {
+            $parent = realpath(dirname($path));
+            if ($parent === false) return false;
+            $real_path = $parent . '/' . basename($path);
+        }
+
+        if ($root === false || !str_starts_with($real_path . '/', $root . '/')) return false;
+
+        return $real_path;
+    }
+
     /**
      * safe filename convertor
      * 
@@ -455,7 +526,7 @@ CREATE TABLE common_file (
      * destination directory
      * 
      * @param string $temp_file
-     * source file name
+     * source file name, must be located in var/tmp/ (see getSingleUpload)
      * 
      * @return boolean
      * is file copied successfully?
@@ -463,11 +534,15 @@ CREATE TABLE common_file (
      
     function _overwriteFile($filename, $save_dir, $temp_file) {
     
-        //$src_file_full = ONYX_PROJECT_DIR . "var/tmp/" . $filename;
-        $src_file_full = ONYX_PROJECT_DIR . $temp_file;
-        $save_file_full = ONYX_PROJECT_DIR . $save_dir . $filename;
+        // all parameters are submitted by the browser
+        if ($filename !== $this->nameToSafe($filename)) return false;
+        if (!self::isAllowedExtension($filename, ONYX_MEDIA_LIBRARY_ALLOWED_EXTENSIONS)) return false;
 
-        if (copy($temp_file, $save_file_full)) {
+        $temp_file_full = self::getSafePath($temp_file, 'var/tmp/');
+        $save_file_full = self::getSafePath($save_dir . $filename, 'var/files/');
+        if (!$temp_file_full || !$save_file_full || !is_file($temp_file_full)) return false;
+
+        if (copy($temp_file_full, $save_file_full)) {
             if (is_readable($save_file_full)) return true;
             else return false;
         } else {
@@ -499,7 +574,7 @@ CREATE TABLE common_file (
     }
     
     /**
-     * remove file from the filesystem
+     * remove file or an empty directory from the filesystem, only from var/files/
      *
      * @param string $file
      * file name
@@ -510,7 +585,12 @@ CREATE TABLE common_file (
      
     function deleteFile( $file ) {
     
-        $file_full_path = ONYX_PROJECT_DIR . $file;
+        $file_full_path = self::getSafePath($file, 'var/files/');
+        if (!$file_full_path || $file_full_path === realpath(ONYX_PROJECT_DIR . 'var/files/')) {
+            msg("Can't delete. Only content of the media library can be deleted.", 'error');
+            return false;
+        }
+
         if (file_exists($file_full_path)) {
             if (is_dir($file_full_path)) {
                 if (rmdir($file_full_path)) msg("Directory has been removed");
