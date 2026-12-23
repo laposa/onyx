@@ -104,7 +104,7 @@ class Onyx_Controller_Node extends Onyx_Controller {
 
         $template_file_path = "templates/{$template_path}.html";
 
-        if (file_exists(ONYX_DIR . $template_file_path) || file_exists(ONYX_PROJECT_DIR . $template_file_path)) {
+        if (file_exists(ONYX_PROJECT_DIR . $template_file_path)) {
 
             $template = $template_path;
 
@@ -125,7 +125,7 @@ class Onyx_Controller_Node extends Onyx_Controller {
 
         $controller_file_path = "controllers/{$controller_path}.php";
 
-        if (file_exists(ONYX_DIR . $controller_file_path) || file_exists(ONYX_PROJECT_DIR . $controller_file_path)) {
+        if (file_exists(ONYX_PROJECT_DIR . $controller_file_path)) {
 
             $controller = $controller_path;
 

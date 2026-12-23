@@ -54,7 +54,7 @@ class Onyx_Controller_Bo_Component_Node_Edit extends Onyx_Controller {
             $controller_html = $controller;
         }
         
-        if (file_exists(ONYX_DIR . "controllers/{$controller}.php") || file_exists(ONYX_PROJECT_DIR . "controllers/{$controller}.php")) {
+        if (file_exists(ONYX_PROJECT_DIR . "controllers/{$controller}.php")) {
             $controller_php = $controller;
         } else {
             $controller_php = "bo/node/{$node_data['node_group']}/default";

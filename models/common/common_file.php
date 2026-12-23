@@ -1050,24 +1050,9 @@ CREATE TABLE common_file (
      * merged files list
      */
     function getFlatArrayFromFsJoin ($directory, $recursive = false) {
-        $global_templates_dir = ONYX_DIR . $directory;
-        $global_templates = $this->getFlatArrayFromFs($global_templates_dir, '', $recursive);
-    
-        $application_templates_dir = ONYX_PROJECT_DIR . $directory;
-        if (is_dir($application_templates_dir)) $application_templates = $this->getFlatArrayFromFs($application_templates_dir, '', $recursive);
-        else $application_templates = array();
-    
-        //merge
-        $templates1 = array_merge($application_templates, $global_templates);
-    
-        //remove duplicates
-        $ids = array();
-        foreach ($templates1 as $t) {
-            if (!in_array($t['id'], $ids)) {
-                $ids[] = $t['id'];
-                $templates[] = $t;
-            }
-        }
+        $templates_dir = ONYX_PROJECT_DIR . $directory;
+        if (is_dir($templates_dir)) $templates = $this->getFlatArrayFromFs($templates_dir, '', $recursive);
+        else $templates = array();
         
         return $templates;
     }
