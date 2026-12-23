@@ -161,7 +161,7 @@ class Onyx_Controller_Bo_Component_X_Leaflet_Generator extends Onyx_Controller_B
                     ]
                 ],
                 'headers' => [
-                    'Authorization: Bearer ' . PDF2WEB_API_KEY
+                    'Authorization' => 'Bearer ' . PDF2WEB_API_KEY
                 ],
                 'sink' => $zipFilePath
             ]);
