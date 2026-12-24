@@ -1,14 +1,26 @@
 {FILE "bo/node/shared_header.html"}
 
 <fieldset>
-    {FILE "bo/node/item_title.html"}
-    {FILE "bo/node/item_display_title.html"}
+  <div class="row">
+    <label for="node-title">{NODE.node_group|ucfirst} Name:</label>
+    <input class="title" type="text" id="node-title" name="node[title]" value="{NODE.title|htmlspecialchars}"
+      onkeyup="if (document.getElementById('node-page-title')) document.getElementById('node-page-title').setAttribute('placeholder', this.value); if (document.getElementById('node-uri-title')) document.getElementById('node-uri-title').setAttribute('placeholder', this.value.toString().normalize('NFKD').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w\-]+/g, '').replace(/\-\-+/g, '-'))" />
+  </div>
+
+  <div class="row">
+    <input type="checkbox" name="node[display_title]" id="node-display-title" value="1" {NODE.display_title_check} />
+    <label for="node-display-title">Display heading</label>
+  </div>
 </fieldset>
 
 <fieldset>
-  {FILE "bo/node/item_image_list.html"}
+  <div class="row image">
+    {ONYX_REQUEST_imagelist #bo/component/file_list~type=add_to_node:relation=node:node_id=GET.id~}
+  </div>
 
   <div class="advanced">
-    {FILE "bo/node/item_taxonomy.html"}
+    <div id="taxonomy">
+      {ONYX_REQUEST_rt #bo/component/relation_taxonomy~relation=node:id=GET.id~}
+    </div>
   </div>
 </fieldset>
